@@ -99,12 +99,13 @@
       letter-spacing: 1px;
     }
 
+    /* 3 x 3 PUZZLE */
     .puzzle {
       width: 100%;
       aspect-ratio: 3 / 4;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      grid-template-rows: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
       gap: 3px;
       border-radius: 14px;
       overflow: hidden;
@@ -115,10 +116,15 @@
       border: 0;
       border-radius: 0;
       padding: 0;
+
+      /* RÄTT BILDNAMN */
       background-image: url("carl-julia.jpg.png");
+
       background-repeat: no-repeat;
       cursor: pointer;
-      transition: transform 0.12s ease;
+      transition:
+        transform 0.12s ease,
+        opacity 0.12s ease;
     }
 
     .tile:active {
@@ -139,6 +145,7 @@
       text-transform: uppercase;
     }
 
+    /* FÄRDIGT PUSSEL */
     .solved-wrapper {
       position: relative;
       border-radius: 14px;
@@ -226,6 +233,7 @@
       width: min(100%, 280px);
     }
 
+    /* CONFETTI */
     .confetti {
       position: fixed;
       top: -20px;
@@ -260,59 +268,90 @@
 </head>
 
 <body>
+
   <main class="app">
 
-    <!-- START -->
+    <!-- STARTSIDA -->
     <section id="start-screen">
+
       <div class="heart">♡</div>
 
-      <h1>Vi har något<br>vi vill berätta...</h1>
+      <h1>
+        Vi har något<br>
+        vi vill berätta...
+      </h1>
 
       <p class="subtitle">
         Lägg pusslet på plats<br>
         för att ta reda på vad!
       </p>
 
-      <button class="primary-button" id="start-button">
+      <button
+        class="primary-button"
+        id="start-button"
+      >
         STARTA
       </button>
+
     </section>
 
-    <!-- GAME -->
+
+    <!-- SPELET -->
     <section id="game-screen">
+
       <div class="topbar">
-        <button class="secondary-button" id="restart-button">
+
+        <button
+          class="secondary-button"
+          id="restart-button"
+        >
           ↻ BÖRJA OM
         </button>
 
         <div class="heart">♡</div>
 
-        <span>4 × 4</span>
+        <span>3 × 3</span>
+
       </div>
 
-      <div class="puzzle" id="puzzle"></div>
+      <div
+        class="puzzle"
+        id="puzzle"
+      ></div>
 
       <p class="instructions">
         Klicka på en ruta för att flytta den
       </p>
+
     </section>
 
-    <!-- REVEAL -->
+
+    <!-- AVSLÖJANDET -->
     <section id="reveal-screen">
 
       <div class="solved-wrapper">
+
         <img
           src="carl-julia.jpg.png"
           alt="Carl och Julia"
           class="solved-image"
         />
 
-        <div class="dark-overlay" id="dark-overlay"></div>
+        <div
+          class="dark-overlay"
+          id="dark-overlay"
+        ></div>
 
-        <div class="reveal-content" id="reveal-content">
+        <div
+          class="reveal-content"
+          id="reveal-content"
+        >
+
           <div class="heart">♡</div>
 
-          <h2>CARL & JULIA</h2>
+          <h2>
+            CARL & JULIA
+          </h2>
 
           <div class="wedding-text">
             VI SKA GIFTA OSS!
@@ -330,10 +369,15 @@
             Mer information kommer...
           </div>
 
-          <button class="calendar-button" id="calendar-button">
+          <button
+            class="calendar-button"
+            id="calendar-button"
+          >
             📅 LÄGG TILL I KALENDERN
           </button>
+
         </div>
+
       </div>
 
       <div class="finished-label">
@@ -344,45 +388,115 @@
         Överraskningen låses upp...
       </div>
 
-      <button class="secondary-button" id="play-again">
+      <button
+        class="secondary-button"
+        id="play-again"
+      >
         ↻ SPELA IGEN
       </button>
+
     </section>
 
   </main>
 
+
   <script>
-    const GRID_SIZE = 4;
-    const TILE_COUNT = GRID_SIZE * GRID_SIZE;
 
-    const startScreen = document.getElementById("start-screen");
-    const gameScreen = document.getElementById("game-screen");
-    const revealScreen = document.getElementById("reveal-screen");
+    /*
+    ==========================================
+    INSTÄLLNINGAR
+    ==========================================
+    */
 
-    const puzzle = document.getElementById("puzzle");
+    const GRID_SIZE = 3;
 
-    const startButton = document.getElementById("start-button");
-    const restartButton = document.getElementById("restart-button");
-    const playAgainButton = document.getElementById("play-again");
+    const TILE_COUNT =
+      GRID_SIZE * GRID_SIZE;
 
-    const overlay = document.getElementById("dark-overlay");
-    const revealContent = document.getElementById("reveal-content");
+    /*
+    20 ger ett ganska lätt pussel.
+
+    Vill vi senare ändra:
+    15 = väldigt lätt
+    20 = lagom
+    25 = lite svårare
+    30 = ännu svårare
+    */
+
+    const SHUFFLE_MOVES = 20;
+
+
+    /*
+    ==========================================
+    ELEMENT
+    ==========================================
+    */
+
+    const startScreen =
+      document.getElementById("start-screen");
+
+    const gameScreen =
+      document.getElementById("game-screen");
+
+    const revealScreen =
+      document.getElementById("reveal-screen");
+
+    const puzzle =
+      document.getElementById("puzzle");
+
+    const startButton =
+      document.getElementById("start-button");
+
+    const restartButton =
+      document.getElementById("restart-button");
+
+    const playAgainButton =
+      document.getElementById("play-again");
+
+    const overlay =
+      document.getElementById("dark-overlay");
+
+    const revealContent =
+      document.getElementById("reveal-content");
+
 
     let board = [];
 
+
+    /*
+    ==========================================
+    SKAPA FÄRDIGT PUSSEL
+    ==========================================
+    */
+
     function createSolvedBoard() {
-      return Array.from({ length: TILE_COUNT }, (_, index) => index);
+
+      return Array.from(
+        { length: TILE_COUNT },
+        (_, index) => index
+      );
+
     }
+
+
+    /*
+    ==========================================
+    HJÄLPFUNKTIONER
+    ==========================================
+    */
 
     function getRow(index) {
       return Math.floor(index / GRID_SIZE);
     }
 
+
     function getCol(index) {
       return index % GRID_SIZE;
     }
 
+
     function isAdjacent(a, b) {
+
       const rowA = getRow(a);
       const colA = getCol(a);
 
@@ -391,194 +505,506 @@
 
       return (
         Math.abs(rowA - rowB) +
-        Math.abs(colA - colB) === 1
+        Math.abs(colA - colB)
+        === 1
       );
+
     }
+
+
+    /*
+    ==========================================
+    BLANDA PUSSLET
+    ==========================================
+
+    Pusslet blandas genom riktiga,
+    lagliga drag.
+
+    Därför går det ALLTID att lösa.
+
+    Vi förhindrar dessutom att
+    blandningen direkt ångrar
+    föregående drag.
+    */
 
     function shuffleBoard() {
-  board = createSolvedBoard();
 
-  let emptyIndex = TILE_COUNT - 1;
-  let previousEmptyIndex = -1;
+      board = createSolvedBoard();
 
-  // Lagom svår blandning.
-  const shuffleMoves = 35;
+      let emptyIndex =
+        TILE_COUNT - 1;
 
-  for (let i = 0; i < shuffleMoves; i++) {
-    const candidates = [];
+      let previousEmptyIndex = -1;
 
-    for (let index = 0; index < TILE_COUNT; index++) {
-      if (
-        isAdjacent(index, emptyIndex) &&
-        index !== previousEmptyIndex
+
+      for (
+        let i = 0;
+        i < SHUFFLE_MOVES;
+        i++
       ) {
-        candidates.push(index);
-      }
-    }
 
-    const randomIndex =
-      candidates[Math.floor(Math.random() * candidates.length)];
+        const candidates = [];
 
-    previousEmptyIndex = emptyIndex;
 
-    [board[emptyIndex], board[randomIndex]] =
-      [board[randomIndex], board[emptyIndex]];
+        for (
+          let index = 0;
+          index < TILE_COUNT;
+          index++
+        ) {
 
-    emptyIndex = randomIndex;
-  }
+          if (
+            isAdjacent(index, emptyIndex) &&
+            index !== previousEmptyIndex
+          ) {
 
-  // Om pusslet av någon osannolik anledning blir klart,
-  // blandar vi igen.
-  if (isSolved()) {
-    shuffleBoard();
-  }
-}
+            candidates.push(index);
 
-    function renderBoard() {
-      puzzle.innerHTML = "";
+          }
 
-      board.forEach((tileNumber, position) => {
-        const tile = document.createElement("button");
-
-        if (tileNumber === TILE_COUNT - 1) {
-          tile.className = "tile empty";
-          puzzle.appendChild(tile);
-          return;
         }
 
-        tile.className = "tile";
 
-        const originalRow = Math.floor(tileNumber / GRID_SIZE);
-        const originalCol = tileNumber % GRID_SIZE;
+        const randomIndex =
+          candidates[
+            Math.floor(
+              Math.random() *
+              candidates.length
+            )
+          ];
 
-        tile.style.backgroundSize =
-          `${GRID_SIZE * 100}% ${GRID_SIZE * 100}%`;
 
-        tile.style.backgroundPosition =
-          `${(originalCol / (GRID_SIZE - 1)) * 100}% ` +
-          `${(originalRow / (GRID_SIZE - 1)) * 100}%`;
+        previousEmptyIndex =
+          emptyIndex;
 
-        tile.setAttribute(
-          "aria-label",
-          `Pusselbit ${tileNumber + 1}`
-        );
 
-        tile.addEventListener("click", () => {
-          moveTile(position);
-        });
+        [
+          board[emptyIndex],
+          board[randomIndex]
+        ] = [
+          board[randomIndex],
+          board[emptyIndex]
+        ];
 
-        puzzle.appendChild(tile);
-      });
-    }
 
-    function moveTile(position) {
-      const emptyPosition = board.indexOf(TILE_COUNT - 1);
+        emptyIndex =
+          randomIndex;
 
-      if (!isAdjacent(position, emptyPosition)) {
-        return;
       }
 
-      [board[position], board[emptyPosition]] =
-        [board[emptyPosition], board[position]];
-
-      renderBoard();
 
       if (isSolved()) {
-        setTimeout(showFinishedPuzzle, 250);
+
+        shuffleBoard();
+
       }
+
     }
+
+
+    /*
+    ==========================================
+    VISA PUSSELBITARNA
+    ==========================================
+    */
+
+    function renderBoard() {
+
+      puzzle.innerHTML = "";
+
+
+      board.forEach(
+        (tileNumber, position) => {
+
+          const tile =
+            document.createElement("button");
+
+
+          /*
+          TOM RUTA
+          */
+
+          if (
+            tileNumber ===
+            TILE_COUNT - 1
+          ) {
+
+            tile.className =
+              "tile empty";
+
+            puzzle.appendChild(tile);
+
+            return;
+
+          }
+
+
+          /*
+          VANLIG PUSSELBIT
+          */
+
+          tile.className = "tile";
+
+
+          const originalRow =
+            Math.floor(
+              tileNumber / GRID_SIZE
+            );
+
+
+          const originalCol =
+            tileNumber % GRID_SIZE;
+
+
+          tile.style.backgroundSize =
+            `${GRID_SIZE * 100}% ` +
+            `${GRID_SIZE * 100}%`;
+
+
+          tile.style.backgroundPosition =
+            `${(
+              originalCol /
+              (GRID_SIZE - 1)
+            ) * 100}% ` +
+            `${(
+              originalRow /
+              (GRID_SIZE - 1)
+            ) * 100}%`;
+
+
+          tile.setAttribute(
+            "aria-label",
+            `Pusselbit ${tileNumber + 1}`
+          );
+
+
+          tile.addEventListener(
+            "click",
+            () => {
+
+              moveTile(position);
+
+            }
+          );
+
+
+          puzzle.appendChild(tile);
+
+        }
+      );
+
+    }
+
+
+    /*
+    ==========================================
+    FLYTTA PUSSELBIT
+    ==========================================
+    */
+
+    function moveTile(position) {
+
+      const emptyPosition =
+        board.indexOf(
+          TILE_COUNT - 1
+        );
+
+
+      if (
+        !isAdjacent(
+          position,
+          emptyPosition
+        )
+      ) {
+
+        return;
+
+      }
+
+
+      [
+        board[position],
+        board[emptyPosition]
+      ] = [
+        board[emptyPosition],
+        board[position]
+      ];
+
+
+      renderBoard();
+
+
+      if (isSolved()) {
+
+        setTimeout(
+          showFinishedPuzzle,
+          300
+        );
+
+      }
+
+    }
+
+
+    /*
+    ==========================================
+    ÄR PUSSLET KLART?
+    ==========================================
+    */
 
     function isSolved() {
+
       return board.every(
-        (value, index) => value === index
+        (value, index) =>
+          value === index
       );
+
     }
+
+
+    /*
+    ==========================================
+    STARTA SPELET
+    ==========================================
+    */
 
     function startGame() {
-      startScreen.style.display = "none";
-      revealScreen.style.display = "none";
-      gameScreen.style.display = "block";
 
-      overlay.classList.remove("active");
-      revealContent.classList.remove("active");
+      startScreen.style.display =
+        "none";
+
+      revealScreen.style.display =
+        "none";
+
+      gameScreen.style.display =
+        "block";
+
+
+      overlay.classList.remove(
+        "active"
+      );
+
+      revealContent.classList.remove(
+        "active"
+      );
+
 
       shuffleBoard();
+
       renderBoard();
+
     }
 
+
+    /*
+    ==========================================
+    PUSSLET ÄR KLART
+    ==========================================
+    */
+
     function showFinishedPuzzle() {
-      gameScreen.style.display = "none";
-      revealScreen.style.display = "block";
+
+      gameScreen.style.display =
+        "none";
+
+      revealScreen.style.display =
+        "block";
+
+
+      /*
+      Först ser gästen hela bilden.
+      */
 
       createConfetti();
 
-      setTimeout(() => {
-        overlay.classList.add("active");
-      }, 1000);
 
-      setTimeout(() => {
-        revealContent.classList.add("active");
-      }, 1900);
+      /*
+      Efter en liten stund mörkas bilden.
+      */
+
+      setTimeout(
+        () => {
+
+          overlay.classList.add(
+            "active"
+          );
+
+        },
+        1000
+      );
+
+
+      /*
+      Sedan tonas bröllopstexten fram.
+      */
+
+      setTimeout(
+        () => {
+
+          revealContent.classList.add(
+            "active"
+          );
+
+        },
+        1900
+      );
+
     }
 
+
+    /*
+    ==========================================
+    CONFETTI
+    ==========================================
+    */
+
     function createConfetti() {
+
       const amount = 90;
 
-      for (let i = 0; i < amount; i++) {
-        const piece = document.createElement("div");
 
-        piece.className = "confetti";
+      for (
+        let i = 0;
+        i < amount;
+        i++
+      ) {
+
+        const piece =
+          document.createElement("div");
+
+
+        piece.className =
+          "confetti";
+
 
         piece.style.left =
-          Math.random() * 100 + "vw";
+          Math.random() *
+          100 +
+          "vw";
+
 
         piece.style.animationDuration =
-          2.5 + Math.random() * 2.5 + "s";
+          2.5 +
+          Math.random() *
+          2.5 +
+          "s";
+
 
         piece.style.animationDelay =
-          Math.random() * 0.7 + "s";
+          Math.random() *
+          0.7 +
+          "s";
+
 
         piece.style.background =
           Math.random() > 0.45
             ? "#d7ab50"
             : "#ffffff";
 
-        document.body.appendChild(piece);
 
-        setTimeout(() => {
-          piece.remove();
-        }, 6000);
+        document.body.appendChild(
+          piece
+        );
+
+
+        setTimeout(
+          () => {
+
+            piece.remove();
+
+          },
+          6000
+        );
+
       }
+
     }
 
+
+    /*
+    ==========================================
+    LÄGG TILL I KALENDERN
+    ==========================================
+    */
+
     function addToCalendar() {
+
       const title =
-        encodeURIComponent("Carl & Julias bröllop");
+        encodeURIComponent(
+          "Carl & Julias bröllop"
+        );
+
 
       const details =
         encodeURIComponent(
-          "Save the date – mer information kommer!"
+          "Save the date – " +
+          "mer information kommer!"
         );
 
-      const dates = "20270703/20270704";
+
+      /*
+      Bröllop:
+      3 juli 2027
+
+      Slutdatum sätts till dagen efter
+      eftersom Google Calendar använder
+      exklusivt slutdatum för heldagsevent.
+      */
+
+      const dates =
+        "20270703/20270704";
+
 
       const url =
-        `https://calendar.google.com/calendar/render` +
-        `?action=TEMPLATE` +
+        "https://calendar.google.com/" +
+        "calendar/render" +
+        "?action=TEMPLATE" +
         `&text=${title}` +
         `&dates=${dates}` +
         `&details=${details}`;
 
-      window.open(url, "_blank");
+
+      window.open(
+        url,
+        "_blank"
+      );
+
     }
 
-    startButton.addEventListener("click", startGame);
-    restartButton.addEventListener("click", startGame);
-    playAgainButton.addEventListener("click", startGame);
+
+    /*
+    ==========================================
+    KNAPPAR
+    ==========================================
+    */
+
+    startButton.addEventListener(
+      "click",
+      startGame
+    );
+
+
+    restartButton.addEventListener(
+      "click",
+      startGame
+    );
+
+
+    playAgainButton.addEventListener(
+      "click",
+      startGame
+    );
+
 
     document
-      .getElementById("calendar-button")
-      .addEventListener("click", addToCalendar);
+      .getElementById(
+        "calendar-button"
+      )
+      .addEventListener(
+        "click",
+        addToCalendar
+      );
+
   </script>
+
 </body>
 </html>
