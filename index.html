@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carl & Julia – Save the Date</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --cream: #f7f1e7;
+      --green: #173b32;
+      --gold: #cda24d;
+      --text: #20302b;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      padding: 28px 18px 40px;
+      text-align: center;
+    }
+
+    .heart {
+      color: var(--gold);
+      font-size: 38px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      font-size: clamp(34px, 8vw, 48px);
+      line-height: 1.1;
+      margin: 22px 0;
+    }
+
+    .subtitle {
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 14px;
+      line-height: 1.7;
+      margin: 24px auto;
+      max-width: 320px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      letter-spacing: 1px;
+    }
+
+    .primary-button {
+      background: var(--green);
+      color: white;
+      padding: 17px 34px;
+      min-width: 220px;
+      font-weight: 700;
+    }
+
+    .secondary-button {
+      background: transparent;
+      color: var(--text);
+      padding: 12px;
+      margin-top: 15px;
+    }
+
+    #start-screen {
+      padding-top: 70px;
+    }
+
+    #game-screen,
+    #reveal-screen {
+      display: none;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    .puzzle {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 3px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #ddd2c0;
+    }
+
+    .tile {
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      background-image: url("carl-julia.jpg");
+      background-repeat: no-repeat;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .tile:active {
+      transform: scale(0.97);
+    }
+
+    .empty {
+      background-image: none;
+      background: rgba(205, 162, 77, 0.12);
+      border: 2px dashed rgba(205, 162, 77, 0.65);
+      cursor: default;
+    }
+
+    .instructions {
+      margin-top: 18px;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .solved-wrapper {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .solved-image {
+      width: 100%;
+      display: block;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+    }
+
+    .dark-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 34, 28, 0);
+      transition: background 1.4s ease;
+    }
+
+    .dark-overlay.active {
+      background: rgba(10, 34, 28, 0.72);
+    }
+
+    .reveal-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: white;
+      opacity: 0;
+      transform: translateY(14px);
+      transition:
+        opacity 1s ease,
+        transform 1s ease;
+    }
+
+    .reveal-content.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-content h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      font-size: clamp(34px, 9vw, 52px);
+      margin: 8px 0;
+    }
+
+    .wedding-text {
+      color: #e8bd63;
+      font-size: 18px;
+      letter-spacing: 3px;
+      margin: 8px 0 20px;
+    }
+
+    .date {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 38px;
+      margin: 6px 0;
+    }
+
+    .save-date {
+      color: #e8bd63;
+      font-size: 20px;
+      letter-spacing: 4px;
+      margin-bottom: 18px;
+    }
+
+    .more-info {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 19px;
+      margin-bottom: 24px;
+    }
+
+    .calendar-button {
+      background: #e4ba61;
+      color: #173b32;
+      padding: 15px 20px;
+      font-weight: 700;
+      width: min(100%, 280px);
+    }
+
+    .confetti {
+      position: fixed;
+      top: -20px;
+      width: 8px;
+      height: 14px;
+      z-index: 999;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0.9;
+      }
+    }
+
+    .finished-label {
+      margin: 18px 0 4px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+
+    .unlocking {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #a67828;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+
+    <!-- START -->
+    <section id="start-screen">
+      <div class="heart">♡</div>
+
+      <h1>Vi har något<br>vi vill berätta...</h1>
+
+      <p class="subtitle">
+        Lägg pusslet på plats<br>
+        för att ta reda på vad!
+      </p>
+
+      <button class="primary-button" id="start-button">
+        STARTA
+      </button>
+    </section>
+
+    <!-- GAME -->
+    <section id="game-screen">
+      <div class="topbar">
+        <button class="secondary-button" id="restart-button">
+          ↻ BÖRJA OM
+        </button>
+
+        <div class="heart">♡</div>
+
+        <span>4 × 4</span>
+      </div>
+
+      <div class="puzzle" id="puzzle"></div>
+
+      <p class="instructions">
+        Klicka på en ruta för att flytta den
+      </p>
+    </section>
+
+    <!-- REVEAL -->
+    <section id="reveal-screen">
+
+      <div class="solved-wrapper">
+        <img
+          src="carl-julia.jpg"
+          alt="Carl och Julia"
+          class="solved-image"
+        />
+
+        <div class="dark-overlay" id="dark-overlay"></div>
+
+        <div class="reveal-content" id="reveal-content">
+          <div class="heart">♡</div>
+
+          <h2>CARL & JULIA</h2>
+
+          <div class="wedding-text">
+            VI SKA GIFTA OSS!
+          </div>
+
+          <div class="date">
+            03.07.2027
+          </div>
+
+          <div class="save-date">
+            SAVE THE DATE
+          </div>
+
+          <div class="more-info">
+            Mer information kommer...
+          </div>
+
+          <button class="calendar-button" id="calendar-button">
+            📅 LÄGG TILL I KALENDERN
+          </button>
+        </div>
+      </div>
+
+      <div class="finished-label">
+        Pusslet klart!
+      </div>
+
+      <div class="unlocking">
+        Överraskningen låses upp...
+      </div>
+
+      <button class="secondary-button" id="play-again">
+        ↻ SPELA IGEN
+      </button>
+    </section>
+
+  </main>
+
+  <script>
+    const GRID_SIZE = 4;
+    const TILE_COUNT = GRID_SIZE * GRID_SIZE;
+
+    const startScreen = document.getElementById("start-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const revealScreen = document.getElementById("reveal-screen");
+
+    const puzzle = document.getElementById("puzzle");
+
+    const startButton = document.getElementById("start-button");
+    const restartButton = document.getElementById("restart-button");
+    const playAgainButton = document.getElementById("play-again");
+
+    const overlay = document.getElementById("dark-overlay");
+    const revealContent = document.getElementById("reveal-content");
+
+    let board = [];
+
+    function createSolvedBoard() {
+      return Array.from({ length: TILE_COUNT }, (_, index) => index);
+    }
+
+    function getRow(index) {
+      return Math.floor(index / GRID_SIZE);
+    }
+
+    function getCol(index) {
+      return index % GRID_SIZE;
+    }
+
+    function isAdjacent(a, b) {
+      const rowA = getRow(a);
+      const colA = getCol(a);
+
+      const rowB = getRow(b);
+      const colB = getCol(b);
+
+      return (
+        Math.abs(rowA - rowB) +
+        Math.abs(colA - colB) === 1
+      );
+    }
+
+    function shuffleBoard() {
+      board = createSolvedBoard();
+
+      let emptyIndex = TILE_COUNT - 1;
+
+      // Många lagliga flyttar gör att pusslet alltid går att lösa.
+      for (let i = 0; i < 350; i++) {
+        const candidates = [];
+
+        for (let index = 0; index < TILE_COUNT; index++) {
+          if (isAdjacent(index, emptyIndex)) {
+            candidates.push(index);
+          }
+        }
+
+        const randomIndex =
+          candidates[Math.floor(Math.random() * candidates.length)];
+
+        [board[emptyIndex], board[randomIndex]] =
+          [board[randomIndex], board[emptyIndex]];
+
+        emptyIndex = randomIndex;
+      }
+
+      // Säkerställ att pusslet inte råkar bli klart.
+      if (isSolved()) {
+        shuffleBoard();
+      }
+    }
+
+    function renderBoard() {
+      puzzle.innerHTML = "";
+
+      board.forEach((tileNumber, position) => {
+        const tile = document.createElement("button");
+
+        if (tileNumber === TILE_COUNT - 1) {
+          tile.className = "tile empty";
+          puzzle.appendChild(tile);
+          return;
+        }
+
+        tile.className = "tile";
+
+        const originalRow = Math.floor(tileNumber / GRID_SIZE);
+        const originalCol = tileNumber % GRID_SIZE;
+
+        tile.style.backgroundSize =
+          `${GRID_SIZE * 100}% ${GRID_SIZE * 100}%`;
+
+        tile.style.backgroundPosition =
+          `${(originalCol / (GRID_SIZE - 1)) * 100}% ` +
+          `${(originalRow / (GRID_SIZE - 1)) * 100}%`;
+
+        tile.setAttribute(
+          "aria-label",
+          `Pusselbit ${tileNumber + 1}`
+        );
+
+        tile.addEventListener("click", () => {
+          moveTile(position);
+        });
+
+        puzzle.appendChild(tile);
+      });
+    }
+
+    function moveTile(position) {
+      const emptyPosition = board.indexOf(TILE_COUNT - 1);
+
+      if (!isAdjacent(position, emptyPosition)) {
+        return;
+      }
+
+      [board[position], board[emptyPosition]] =
+        [board[emptyPosition], board[position]];
+
+      renderBoard();
+
+      if (isSolved()) {
+        setTimeout(showFinishedPuzzle, 250);
+      }
+    }
+
+    function isSolved() {
+      return board.every(
+        (value, index) => value === index
+      );
+    }
+
+    function startGame() {
+      startScreen.style.display = "none";
+      revealScreen.style.display = "none";
+      gameScreen.style.display = "block";
+
+      overlay.classList.remove("active");
+      revealContent.classList.remove("active");
+
+      shuffleBoard();
+      renderBoard();
+    }
+
+    function showFinishedPuzzle() {
+      gameScreen.style.display = "none";
+      revealScreen.style.display = "block";
+
+      createConfetti();
+
+      setTimeout(() => {
+        overlay.classList.add("active");
+      }, 1000);
+
+      setTimeout(() => {
+        revealContent.classList.add("active");
+      }, 1900);
+    }
+
+    function createConfetti() {
+      const amount = 90;
+
+      for (let i = 0; i < amount; i++) {
+        const piece = document.createElement("div");
+
+        piece.className = "confetti";
+
+        piece.style.left =
+          Math.random() * 100 + "vw";
+
+        piece.style.animationDuration =
+          2.5 + Math.random() * 2.5 + "s";
+
+        piece.style.animationDelay =
+          Math.random() * 0.7 + "s";
+
+        piece.style.background =
+          Math.random() > 0.45
+            ? "#d7ab50"
+            : "#ffffff";
+
+        document.body.appendChild(piece);
+
+        setTimeout(() => {
+          piece.remove();
+        }, 6000);
+      }
+    }
+
+    function addToCalendar() {
+      const title =
+        encodeURIComponent("Carl & Julias bröllop");
+
+      const details =
+        encodeURIComponent(
+          "Save the date – mer information kommer!"
+        );
+
+      const dates = "20270703/20270704";
+
+      const url =
+        `https://calendar.google.com/calendar/render` +
+        `?action=TEMPLATE` +
+        `&text=${title}` +
+        `&dates=${dates}` +
+        `&details=${details}`;
+
+      window.open(url, "_blank");
+    }
+
+    startButton.addEventListener("click", startGame);
+    restartButton.addEventListener("click", startGame);
+    playAgainButton.addEventListener("click", startGame);
+
+    document
+      .getElementById("calendar-button")
+      .addEventListener("click", addToCalendar);
+  </script>
+</body>
+</html>
