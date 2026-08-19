@@ -396,34 +396,43 @@
     }
 
     function shuffleBoard() {
-      board = createSolvedBoard();
+  board = createSolvedBoard();
 
-      let emptyIndex = TILE_COUNT - 1;
+  let emptyIndex = TILE_COUNT - 1;
+  let previousEmptyIndex = -1;
 
-      // Många lagliga flyttar gör att pusslet alltid går att lösa.
-      for (let i = 0; i < 350; i++) {
-        const candidates = [];
+  // Lagom svår blandning.
+  const shuffleMoves = 35;
 
-        for (let index = 0; index < TILE_COUNT; index++) {
-          if (isAdjacent(index, emptyIndex)) {
-            candidates.push(index);
-          }
-        }
+  for (let i = 0; i < shuffleMoves; i++) {
+    const candidates = [];
 
-        const randomIndex =
-          candidates[Math.floor(Math.random() * candidates.length)];
-
-        [board[emptyIndex], board[randomIndex]] =
-          [board[randomIndex], board[emptyIndex]];
-
-        emptyIndex = randomIndex;
-      }
-
-      // Säkerställ att pusslet inte råkar bli klart.
-      if (isSolved()) {
-        shuffleBoard();
+    for (let index = 0; index < TILE_COUNT; index++) {
+      if (
+        isAdjacent(index, emptyIndex) &&
+        index !== previousEmptyIndex
+      ) {
+        candidates.push(index);
       }
     }
+
+    const randomIndex =
+      candidates[Math.floor(Math.random() * candidates.length)];
+
+    previousEmptyIndex = emptyIndex;
+
+    [board[emptyIndex], board[randomIndex]] =
+      [board[randomIndex], board[emptyIndex]];
+
+    emptyIndex = randomIndex;
+  }
+
+  // Om pusslet av någon osannolik anledning blir klart,
+  // blandar vi igen.
+  if (isSolved()) {
+    shuffleBoard();
+  }
+}
 
     function renderBoard() {
       puzzle.innerHTML = "";
