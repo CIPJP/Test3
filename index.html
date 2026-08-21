@@ -357,24 +357,6 @@
       font-style: italic;
     }
 
-    .calendar-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: min(300px, 90vw);
-      padding: 16px 22px;
-      border: 0;
-      border-radius: 999px;
-      background: #d4ad66;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.24);
-      color: var(--green-dark);
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.10em;
-      text-transform: uppercase;
-    }
-
     .play-again {
       display: block;
       margin: 18px auto 0;
@@ -486,7 +468,6 @@
         <p class="date">03.07.2027</p>
         <p class="save-label">Save the date</p>
         <p class="more-info">Mer information kommer...</p>
-        <button class="calendar-button" id="calendarButton" type="button">▣ &nbsp; Lägg till i kalendern</button>
         <button class="play-again" id="playAgainButton" type="button">↻ Spela igen</button>
       </div>
     </section>
@@ -510,7 +491,6 @@
     const startButton = document.getElementById("startButton");
     const resetButton = document.getElementById("resetButton");
     const playAgainButton = document.getElementById("playAgainButton");
-    const calendarButton = document.getElementById("calendarButton");
 
     const solvedState = Array.from(
       { length: GRID_SIZE * GRID_SIZE },
@@ -704,41 +684,12 @@
       renderBoard(false);
     }
 
-    function addToCalendar() {
-      const calendarText = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//Carl och Julia//Save the Date//SV",
-        "CALSCALE:GREGORIAN",
-        "BEGIN:VEVENT",
-        "UID:carl-julia-20270703@save-the-date",
-        "DTSTAMP:20260821T000000Z",
-        "DTSTART;VALUE=DATE:20270703",
-        "DTEND;VALUE=DATE:20270704",
-        "SUMMARY:Carl & Julia gifter sig!",
-        "DESCRIPTION:Save the date – mer information kommer.",
-        "END:VEVENT",
-        "END:VCALENDAR"
-      ].join("\r\n");
-
-      const blob = new Blob([calendarText], { type: "text/calendar;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "carl-och-julia-03-07-2027.ics";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
     buildTiles();
     renderBoard(false);
 
     startButton.addEventListener("click", startGame);
     resetButton.addEventListener("click", restartPuzzle);
     playAgainButton.addEventListener("click", restartPuzzle);
-    calendarButton.addEventListener("click", addToCalendar);
   </script>
 </body>
 </html>
